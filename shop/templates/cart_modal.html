@@ -1,0 +1,109 @@
+{% load static %}
+
+<div id="cart_modal"
+     class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-start z-50 hidden">
+
+    <div class="bg-white w-[960px] rounded-2xl shadow-2xl p-8 relative">
+        <button id="close-cart"
+                class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl font-bold">×</button>
+
+        <h2 class="text-2xl font-bold mb-6">Кошик ️</h2>
+
+        <div id="cart-items" class="divide-y divide-gray-200 max-h-[480px] overflow-y-auto">
+            {% if cart_items %}
+                {% for item in cart_items %}
+                <div class="flex items-center justify-between py-4" data-item-id="{{ item.id }}">
+                    <div class="flex items-center space-x-4">
+                        <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}"
+                             class="w-20 h-20 rounded-lg object-cover">
+                        <div>
+                            <h3 class="font-semibold text-lg">{{ item.product.name }}</h3>
+                            <p class="text-gray-500 text-sm">Розмір: {{ item.size }} | Кількість: {{ item.quantity }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-6">
+                        <span class="text-lg font-bold">${{ item.product.price|floatformat:2 }}</span>
+                        <button class="text-red-500 hover:text-red-700 delete-item">🗑️</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-gray-500 text-center py-4">Кошик порожній</p>
+            {% endif %}
+        </div>
+
+        <div class="mt-8 flex justify-between items-center p-[5px] rounded-xl border-t pt-6">
+            <button id="continue-shopping"
+                    class="bg-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-400 transition">
+                Продовжити покупки
+            </button>
+
+            <div class="flex items-center bg-gray-100 rounded-sm gap-4">
+                <span id="cart-total" class="text-2xl font-bold text-blue-600">${{ cart_total|floatformat:2 }}</span>
+                <a href="{% url 'order' %}"
+                   class="bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700 transition">
+                    Оформити замовлення
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const cartModal = document.getElementById("cart_modal");
+    const closeCart = document.getElementById("close-cart");
+
+    // Відкрити модал
+    window.openCart = () => cartModal.classList.remove("hidden");
+
+    // Закрити модал
+    closeCart.addEventListener("click", () => cartModal.classList.add("hidden"));
+    cartModal.addEventListener("click", e => {
+        if (e.target === cartModal) cartModal.classList.add("hidden");
+    });
+
+    // Видалення товару
+    document.querySelectorAll(".delete-item").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+            const itemDiv = e.target.closest("[data-item-id]");
+            const itemId = itemDiv.dataset.itemId;
+
+            const response = await fetch(`/cart/remove/${itemId}/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie('csrftoken'),
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                itemDiv.remove();
+                document.getElementById("cart-total").textContent = `$${data.cart_total.toFixed(2)}`;
+
+                if (data.cart_total === 0) {
+                    document.getElementById("cart-items").innerHTML = '<p class="text-gray-500 text-center py-4">Кошик порожній</p>';
+                }
+            }
+        });
+    });
+});
+
+// CSRF
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+

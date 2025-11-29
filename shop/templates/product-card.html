@@ -1,0 +1,148 @@
+{% load static %}
+
+<div class="w-[280px] h-[530px] bg-white rounded-2xl shadow-lg flex flex-col
+            transition transform hover:scale-105 hover:shadow-2xl cursor-pointer overflow-hidden relative"
+     onclick="window.location.href='{% url 'product_detail' product.id %}'">
+
+    <!-- Зображення продукту -->
+    <div class="relative w-full h-[280px]">
+        {% if product.images.all %}
+            <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}"
+                 class="w-full h-full object-cover" />
+        {% else %}
+            <img src="{% static 'images/default.png' %}" alt="default"
+                 class="w-full h-full object-cover" />
+        {% endif %}
+
+        <!-- Серце -->
+        {% if user.is_authenticated and product.in_wishlist %}
+            <img src="{% static 'images/heart_black.png' %}"
+                 class="w-[24px] h-[24px] absolute top-5 right-5 cursor-pointer wishlist-btn active z-20"
+                 data-product-id="{{ product.id }}"
+                 alt="heart"
+                 onclick="event.stopPropagation();">
+        {% else %}
+            <img src="{% static 'images/heart.png' %}"
+                 class="w-[24px] h-[24px] absolute top-5 right-5 cursor-pointer wishlist-btn z-20"
+                 data-product-id="{{ product.id }}"
+                 alt="heart"
+                 onclick="event.stopPropagation();">
+        {% endif %}
+    </div>
+
+    <!-- Контент -->
+    <div class="h-[250px] px-5 py-3 flex flex-col">
+        <div class="flex-1">
+            <h1 class="text-xl font-bold leading-[28px] h-[84px] overflow-hidden mb-2">
+                {{ product.name }}
+            </h1>
+
+            <div class="flex items-center mb-2">
+                <img src="{% static 'images/star.png' %}" class="w-[96px] h-[16px]">
+                <p class="text-xs ml-2 text-gray-600">({{ product.rating_count }})</p>
+            </div>
+
+            {% if product.discount %}
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-xl font-bold text-black">
+                        ${{ product.discount_price|floatformat:2 }}
+                    </span>
+                    <span class="bg-blue-500 text-white text-sm font-semibold px-3 py-1 rounded">
+                        -{{ product.discount }}%
+                    </span>
+                </div>
+                <span class="text-sm line-through text-gray-400">
+                    ${{ product.price|floatformat:2 }}
+                </span>
+            {% else %}
+                <h2 class="text-xl font-bold">${{ product.price|floatformat:2 }}</h2>
+            {% endif %}
+        </div>
+
+        <div class="flex space-x-2 pt-4 pb-2 border-t border-gray-100">
+            <img src="{% static 'images/s.png' %}" class="w-[24px] h-[24px]" alt="S">
+            <img src="{% static 'images/m.png' %}" class="w-[24px] h-[24px]" alt="M">
+            <img src="{% static 'images/l.png' %}" class="w-[24px] h-[24px]" alt="L">
+            <img src="{% static 'images/xl.png' %}" class="w-[36px] h-[24px]" alt="XL">
+            <img src="{% static 'images/xxl.png' %}" class="w-[52px] h-[24px]" alt="XXL">
+        </div>
+    </div>
+</div>
+
+
+<style>
+.wishlist-btn.active {
+    animation: pulse 0.3s ease;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const hearts = document.querySelectorAll(".wishlist-btn");
+
+    hearts.forEach(heart => {
+        heart.addEventListener("click", async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const productId = heart.dataset.productId;
+            if (!productId) return;
+
+            // Якщо вже в процесі — не робимо нічого
+            if (heart.dataset.busy === "true") return;
+            heart.dataset.busy = "true";
+
+            try {
+                const response = await fetch("{% url 'toggle_wishlist' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
+                    },
+                    body: JSON.stringify({ product_id: productId }),
+                });
+
+                const data = await response.json();
+
+                // Міняємо стан серця
+                if (data.in_wishlist) {
+                    heart.classList.add("active");
+                    heart.src = "{% static 'images/heart_black.png' %}";
+                } else {
+                    heart.classList.remove("active");
+                    heart.src = "{% static 'images/heart.png' %}";
+                }
+
+                console.log(data.message);
+            } catch (err) {
+                console.error("Wishlist error:", err);
+            } finally {
+                // Дозволяємо наступний клік
+                heart.dataset.busy = "false";
+            }
+        });
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+

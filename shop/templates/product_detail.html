@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+{% include "header.html" %}
+
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- Breadcrumbs -->
+    <div class="text-sm text-gray-500 mb-6">
+        <a href="/" class="hover:underline">Головна</a> →
+        <a href="{% url 'for_men' %}" class="hover:underline">Чоловіки</a> →
+        <span class="font-semibold">{{ product.name }}</span>
+    </div>
+
+    <div class="flex flex-col md:flex-row gap-10">
+        <!-- Ліва частина: фото -->
+        <div class="md:w-2/3">
+            <div class="bg-gray-50 rounded-2xl p-4">
+                <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}"
+                     class="w-full h-auto object-cover rounded-xl shadow-md">
+            </div>
+
+            <!-- Контентні кнопки -->
+            <div class="flex gap-4 mt-4">
+                <button class="content-button px-5 py-2 rounded-sm bg-gray-300 text-xl font-medium whitespace-nowrap"
+                        onclick="changeContent(this, document.getElementById('product-description').innerHTML)">
+                    Опис
+                </button>
+
+                <button class="content-button px-5 py-2 rounded-sm bg-white text-xl font-medium hover:bg-gray-300 whitespace-nowrap"
+                        onclick="changeContent(this, document.getElementById('delivery-info').innerHTML)">
+                    Доставка та оплата
+                </button>
+
+                <button class="content-button px-5 py-2 rounded-sm bg-white text-xl font-medium hover:bg-gray-300 whitespace-nowrap"
+                        onclick="changeContent(this, document.getElementById('return-info').innerHTML)">
+                    Повернення та обмін
+                </button>
+            </div>
+
+            <!-- Контент, що змінюється -->
+            <div id="content" class="mt-6 p-4 border rounded-lg bg-gray-50">
+                 <h2 class="text-xl font-semibold mb-4">Опис товару</h2>
+
+                <p class="mb-4">{{ product.description|default:"Опис відсутній" }}</p>
+
+                <h3 class="text-lg font-semibold mb-2">Характеристики:</h3>
+                <ul class="list-disc pl-6 space-y-1 text-gray-700">
+                    {% if product.purpose %}
+                        <li><strong>Призначення:</strong> {{ product.purpose }}</li>
+                    {% endif %}
+                    {% if product.material %}
+                        <li><strong>Матеріал:</strong> {{ product.material }}</li>
+                    {% endif %}
+                    {% if product.fit %}
+                        <li><strong>Посадка:</strong> {{ product.fit }}</li>
+                    {% endif %}
+                    {% if product.neckline %}
+                        <li><strong>Виріз:</strong> {{ product.neckline }}</li>
+                    {% endif %}
+                    {% if product.sleeve %}
+                        <li><strong>Рукав:</strong> {{ product.sleeve }}</li>
+                    {% endif %}
+                    {% if product.length %}
+                        <li><strong>Довжина:</strong> {{ product.length }}</li>
+                    {% endif %}
+                    {% if product.fastening %}
+                        <li><strong>Застібка:</strong> {{ product.fastening }}</li>
+                    {% endif %}
+                    {% if product.brand %}
+                        <li><strong>Бренд:</strong> {{ product.brand }}</li>
+                    {% endif %}
+                    {% if product.collection %}
+                        <li><strong>Колекція:</strong> {{ product.collection }}</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Приховані блоки -->
+            <div id="product-description" style="display:none;">
+    <h2 class="text-xl font-semibold mb-4">Опис товару</h2>
+
+    <p class="mb-4">{{ product.description|default:"Опис відсутній" }}</p>
+
+    <h3 class="text-lg font-semibold mb-2">Характеристики:</h3>
+    <ul class="list-disc pl-6 space-y-1 text-gray-700">
+        {% if product.purpose %}
+            <li><strong>Призначення:</strong> {{ product.purpose }}</li>
+        {% endif %}
+        {% if product.material %}
+            <li><strong>Матеріал:</strong> {{ product.material }}</li>
+        {% endif %}
+        {% if product.fit %}
+            <li><strong>Посадка:</strong> {{ product.fit }}</li>
+        {% endif %}
+        {% if product.neckline %}
+            <li><strong>Виріз:</strong> {{ product.neckline }}</li>
+        {% endif %}
+        {% if product.sleeve %}
+            <li><strong>Рукав:</strong> {{ product.sleeve }}</li>
+        {% endif %}
+        {% if product.length %}
+            <li><strong>Довжина:</strong> {{ product.length }}</li>
+        {% endif %}
+        {% if product.fastening %}
+            <li><strong>Застібка:</strong> {{ product.fastening }}</li>
+        {% endif %}
+        {% if product.brand %}
+            <li><strong>Бренд:</strong> {{ product.brand }}</li>
+        {% endif %}
+        {% if product.collection %}
+            <li><strong>Колекція:</strong> {{ product.collection }}</li>
+        {% endif %}
+    </ul>
+</div>
+
+
+            <div id="delivery-info" style="display:none;">
+                <h2 class="text-xl font-semibold mb-2">Доставка та оплата</h2>
+                <p>Доставка по Україні Новою Поштою у відділення або кур’єром. Відправлення протягом 1-2 днів.</p>
+                <p>Оплата при отриманні або онлайн без комісії.</p>
+            </div>
+
+            <div id="return-info" style="display:none;">
+                <h2 class="text-xl font-semibold mb-2">Повернення та обмін</h2>
+                <p>Повернення/обмін протягом 14 днів за умови збереження товарного вигляду.</p>
+            </div>
+        </div>
+
+        <!-- Права частина: інформація та форма купівлі -->
+        <div class="md:w-1/2 flex flex-col gap-6">
+            <h1 class="text-3xl font-bold">{{ product.name }}</h1>
+
+            <div class="flex items-center gap-4">
+                <p class="text-2xl font-bold">{{ product.price }}$</p>
+            </div>
+
+            <!-- Форма додавання в кошик -->
+            <form method="post" action="{% url 'add_to_cart' product.id %}" id="add-to-cart-form" class="space-y-4">
+                {% csrf_token %}
+
+                <!-- Розміри -->
+                <div>
+                    <span class="font-medium text-gray-700">Розміри:</span>
+                    <div class="flex gap-2 mt-2" id="size-options">
+                        {% for size in sizes %}
+                            <span data-size="{{ size }}"
+                                  class="size-option px-4 py-2 border rounded cursor-pointer hover:bg-gray-100">
+                                {{ size }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="size" id="selected-size">
+                </div>
+
+                <!-- Кількість -->
+                <div class="flex items-center gap-4">
+                    <span class="font-medium text-gray-700">Кількість:</span>
+                    <div class="flex items-center border rounded">
+                        <button type="button" id="decrease" class="px-3 py-1 bg-gray-200 hover:bg-gray-300">-</button>
+                        <input type="text" name="quantity" id="quantity" value="1"
+                               class="w-12 text-center border-none outline-none bg-transparent" readonly>
+                        <button type="button" id="increase" class="px-3 py-1 bg-gray-200 hover:bg-gray-300">+</button>
+                    </div>
+                </div>
+
+                <!-- Кнопка Купити -->
+                <div class="mt-4">
+                    <button type="submit"
+                            class="flex items-center justify-center gap-2 w-[150px] h-[51px] bg-[#1A62BF] rounded-xl px-4 hover:bg-blue-700">
+                        <span class="text-xl text-white">Купити</span>
+                        <img src="{% static 'images/bag.png' %}" class="w-6 h-6 filter brightness-0 invert">
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+function changeContent(button, text) {
+    document.getElementById("content").innerHTML = text;
+    document.querySelectorAll(".content-button").forEach(btn => {
+        btn.classList.remove("bg-gray-300");
+        btn.classList.add("bg-white");
+    });
+    button.classList.add("bg-gray-300");
+    button.classList.remove("bg-white");
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const sizeOptions = document.querySelectorAll('.size-option');
+    const sizeInput = document.getElementById('selected-size');
+    const form = document.getElementById('add-to-cart-form');
+    const quantityInput = document.getElementById('quantity');
+    const increaseBtn = document.getElementById('increase');
+    const decreaseBtn = document.getElementById('decrease');
+
+    // Вибір розміру
+    sizeOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            sizeOptions.forEach(o => o.classList.remove('bg-blue-500', 'text-white'));
+            option.classList.add('bg-blue-500', 'text-white');
+            sizeInput.value = option.dataset.size;
+        });
+    });
+
+    // Перевірка перед сабмітом
+    form.addEventListener('submit', e => {
+        if (!sizeInput.value) {
+            e.preventDefault();
+            alert('Будь ласка, виберіть розмір перед покупкою.');
+        }
+    });
+
+    // Кількість
+    increaseBtn.addEventListener('click', () => {
+        quantityInput.value = parseInt(quantityInput.value) + 1;
+    });
+    decreaseBtn.addEventListener('click', () => {
+        if (parseInt(quantityInput.value) > 1) {
+            quantityInput.value = parseInt(quantityInput.value) - 1;
+        }
+    });
+});
+</script>
+
+{% include "footer.html" %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>жінки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.css" />
+
+    <style>
+        #price-slider { height: 8px; }
+        #price-slider .noUi-connect { background: #2563EB; }
+        #price-slider .noUi-handle {
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #2563EB;
+            width: 20px; height: 20px;
+            right: -10px; top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body data-gender="female" class="bg-gray-50">
+
+    {% include 'header.html' %}
+
+    <div class="flex max-w-7xl mx-auto py-8 gap-6 px-4">
+
+        <!-- Ліва панель фільтрів -->
+        <form id="filters" class="w-64 bg-white rounded-lg shadow p-4 sticky top-4 h-screen overflow-y-auto">
+            <input type="hidden" name="gender" value="female">
+            <!-- Ціна -->
+            <div class="mb-6">
+                <h3 class="text-sm font-medium mb-2">Ціна</h3>
+                <div id="price-slider" class="mb-4 mt-6"></div>
+                <div class="flex justify-between text-xs text-gray-600">
+                    <span id="price-min">0 $</span>
+                    <span id="price-max">5000 $</span>
+                </div>
+                <input type="hidden" name="price_min" id="price-min-input">
+                <input type="hidden" name="price_max" id="price-max-input">
+            </div>
+
+            <!-- Інші фільтри -->
+            {% include "filters_fields.html" %}
+        </form>
+
+        <!-- Основний контент -->
+        <main id="products" class="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {% include 'product_list.html' %}
+        </main>
+    </div>
+
+    {% include 'footer.html' %}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filtersForm = document.getElementById("filters");
+        const slider = document.getElementById("price-slider");
+        const minValue = document.getElementById("price-min");
+        const maxValue = document.getElementById("price-max");
+
+        noUiSlider.create(slider, {
+            start: [0, 5000],
+            connect: true,
+            range: { min: 0, max: 5000 },
+            tooltips: false,
+            format: { to: v => parseInt(v), from: v => parseInt(v) }
+        });
+
+        slider.noUiSlider.on('update', function(values) {
+            minValue.innerText = values[0] + " $";
+            maxValue.innerText = values[1] + " $";
+            document.getElementById("price-min-input").value = values[0];
+            document.getElementById("price-max-input").value = values[1];
+        });
+
+        const fetchProducts = () => {
+            const formData = new FormData(filtersForm);
+
+            const params = new URLSearchParams(formData);
+
+            fetch("{% url 'filter_products' %}?" + params.toString())
+                .then(res => res.text())
+                .then(html => {
+                    document.getElementById("products").innerHTML = html;
+                });
+        };
+
+        filtersForm.addEventListener("change", fetchProducts);
+        slider.noUiSlider.on("change", fetchProducts);
+    });
+    </script>
+    {% include 'cart_modal.html' %}
+    {% include 'auth.html' %}
+</body>
+</html>

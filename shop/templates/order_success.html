@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Замовлення №{{ order.id }}{% endblock %}
+
+{% block content %}
+{% include "header.html" %}
+
+<div class="max-w-7xl mx-auto p-4 md:p-8">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold mb-4">Ваше замовлення прийняте!</h1>
+        <p class="text-gray-600 mb-6">Дякуємо за покупку, {{ order.user.get_full_name }}!</p>
+        <button class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-lg transition-colors">
+            Відстежити замовлення
+        </button>
+    </div>
+
+    <!-- Order Details -->
+    <div class="bg-gray-100 rounded-lg p-6 mb-8">
+        <div class="space-y-2 text-gray-700">
+            <p><span class="font-medium">Номер замовлення:</span> {{ order.id }}</p>
+            <p><span class="font-medium">Одержувач:</span> {{ order.first_name }} {{ order.last_name }}</p>
+            <p><span class="font-medium">Телефон:</span> {{ order.phone }}</p>
+            <p><span class="font-medium">Тип доставки:</span> {{ order.get_delivery_method_display }}</p>
+            <p><span class="font-medium">Адреса:</span> {{ order.shipping_address_text }}</p>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+        <div class="space-y-6">
+            {% for item in order.items.all %}
+            <div class="flex gap-4 pb-6 border-b">
+                <div class="w-20 h-20 bg-gray-100 rounded flex-shrink-0">
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover rounded">
+                    {% endif %}
+                </div>
+                <div class="flex-1 flex justify-between items-start">
+                    <div>
+                        <h3 class="font-medium mb-1">{{ item.product_name }}</h3>
+                        {% if item.size %}
+                        <p class="text-sm text-gray-500">Розмір: {{ item.size }}</p>
+                        {% endif %}
+                        <p class="text-sm text-gray-500">Кількість: {{ item.quantity }}</p>
+                    </div>
+                    <div class="text-right font-semibold">{{ item.line_total }}$</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Total -->
+    <div class="bg-white rounded-lg shadow-sm p-6 text-right">
+        <div class="text-lg font-bold">
+            До сплати: {{ order.total }}$
+        </div>
+    </div>
+
+    <!-- Continue Shopping Button -->
+    <div class="text-center mt-6">
+        <a href="{% url 'home' %}" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-3 px-8 rounded-lg transition-colors">
+            Продовжити покупки
+        </a>
+    </div>
+</div>
+
+{% include "footer.html" %}
+{% endblock %}

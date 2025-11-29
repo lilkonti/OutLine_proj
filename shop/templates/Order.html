@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Оформлення замовлення{% endblock %}
+
+{% block content %}
+{% include "header.html" %}
+
+<div class="max-w-7xl mx-auto p-4 md:p-8">
+    <form method="post" action="{% url 'order' %}">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column - Form -->
+            <div class="lg:col-span-2">
+                <!-- Отримувач -->
+                <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+                    <h2 class="text-xl font-semibold mb-4">Отримувач</h2>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Прізвище</label>
+                            <input type="text" name="last_name" required value="{{ user.last_name }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ім'я</label>
+                            <input type="text" name="first_name" required value="{{ user.first_name }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">По Батькові</label>
+                            <input type="text" name="middle_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Телефон</label>
+                            <input type="tel" name="phone" value="{{ user.phone }}" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Спосіб доставки -->
+                <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+                    <h2 class="text-xl font-semibold mb-3">Спосіб доставки</h2>
+
+                    <div class="mb-4">
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="delivery_method" value="courier" required class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Кур'єр на вашу адресу</span>
+                        </label>
+                    </div>
+
+                    <input type="text" name="delivery_address" placeholder="Введіть адресу доставки (Місто, Вулиця, будинок, квартира)" class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="delivery_method" value="nova_poshta_office" class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Відділення Нової Пошти</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="delivery_method" value="nova_poshta_postamat" class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Поштомат Нової Пошти</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="delivery_method" value="ukr_poshta" class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Відділення Укр Пошти</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="delivery_method" value="meest_poshta" class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Відділення Meest Пошти</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Спосіб оплати -->
+                <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+                    <h2 class="text-xl font-semibold mb-3">Спосіб оплати</h2>
+
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="payment_method" value="online" required class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Онлайн карткою</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="payment_method" value="on_delivery" class="w-4 h-4 text-blue-600">
+                            <span class="text-gray-700">Оплата при отриманні</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Коментар -->
+                <div class="bg-white rounded-lg shadow-sm p-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Коментар</label>
+                    <textarea name="comment" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+
+                    <div class="mt-3 space-y-2">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="need_receipt" class="w-4 h-4 text-blue-600 rounded">
+                            <span class="text-sm text-gray-600">Мені потрібен паперовий чек</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="no_call" class="w-4 h-4 text-blue-600 rounded">
+                            <span class="text-sm text-gray-600">Не дзвоніть для підтвердження замовлення</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-sm p-6 sticky top-4">
+                    <div class="mb-6">
+                        <h3 class="font-semibold mb-3">Промокоди та Сертифікати</h3>
+                        <input type="text" name="promo" class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button type="button" class="w-full bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition-colors">
+                            Застосувати
+                        </button>
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <h3 class="text-xl font-semibold mb-4">Вартість товарів</h3>
+
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between text-gray-600">
+                                <span>Сума замовлення</span>
+                                <span>{{ cart.get_total }}$</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Знижка</span>
+                                <span class="font-semibold text-red-500">-0$</span>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4 mb-6">
+                            <div class="flex justify-between text-lg font-bold mb-4">
+                                <span>До сплати</span>
+                                <span>{{ cart.get_total }}$</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition-colors">
+                            Оформити замовлення
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% include "footer.html" %}
+{% endblock %}
+

@@ -1,0 +1,69 @@
+{% load static %}
+
+<body class="bg-white">
+
+<header class="bg-[#161616] text-white w-full">
+  <div class="grid grid-cols-3 items-center px-10 py-4">
+
+    <!-- Логотип -->
+    <div class="flex justify-start">
+     <a href="{% url 'home' %}">
+        <img src="{% static 'images/logo.png' %}" alt="OutLine" class="h-12">
+     </a>
+    </div>
+
+    <!-- Пошук — по центру -->
+    <div class="flex justify-center">
+      <div class="bg-white rounded-full flex items-center px-4 py-2 h-12 w-[32rem]">
+        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input type="text" placeholder="Я шукаю..." class="ml-3 w-full text-black focus:outline-none text-sm" />
+      </div>
+    </div>
+
+    <!-- Іконки -->
+    <div class="flex justify-end items-center space-x-6 text-xl cursor-pointer">
+
+      <!-- Вибране -->
+      <a href="{% url 'favorites' %}" title="Вибране">
+        <img class="h-6 w-6 invert hover:scale-110 transition-transform"
+             src="{% static 'images/heart.png' %}" alt="Вибране">
+      </a>
+
+      <!-- Вхід/Реєстрація -->
+      <img onclick="openAuth()"
+          class="h-6 w-6 hover:scale-110 transition-transform"
+          src="{% static 'images/log.png' %}" alt="Увійти/Зареєструватись" title="Увійти">
+
+      <!-- Кошик -->
+      <img onclick="openCart()"
+           class="h-6 w-6 invert hover:scale-110 transition-transform"
+           src="{% static 'images/bag.png' %}" alt="Кошик" title="Кошик">
+
+      <!-- Вибір мови -->
+      <span class="text-sm flex items-center space-x-1 leading-none">
+        <span>UA</span>
+        <span class="text-xs translate-y-[-1px]">⌄</span>
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- Нижнє меню -->
+  <nav class="bg-white text-black text-[15px] font-medium border-t border-gray-200">
+    <div class="flex justify-center space-x-10 px-4 py-3">
+      <a href="{% url 'discount' %}" class="hover:underline">Знижки</a>
+      <a href="{% url 'for_men' %}" class="hover:underline">Чоловік</a>
+      <a href="{% url 'for_women' %}" class="hover:underline">Жінка</a>
+      <a href="{% url 'for_kids' %}" class="hover:underline">Діти</a>
+      <a href="{% url 'glasses' %}" class="hover:underline">Окуляри</a>
+    </div>
+  </nav>
+</header>
+
+</body>
+

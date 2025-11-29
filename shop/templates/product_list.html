@@ -1,0 +1,5 @@
+{% for product in products %}
+    {% include 'product-card.html' with product=product %}
+{% empty %}
+    <p class="text-center text-gray-500">Немає товарів</p>
+{% endfor %}
